@@ -1,7 +1,7 @@
 import { Agent } from '@mastra/core/agent';
-import { Memory } from '@mastra/memory';
 import { getMonthlyBattingTool, getMonthlyPitchingTool, getMonthlyCatchingTool } from '../tools/scoresheet-api';
 import { defaultModel } from '../models';
+import { sharedMemory } from '../memory';
 
 export const playerAnalystAgent = new Agent({
   id: 'player-analyst-agent',
@@ -63,5 +63,5 @@ export const playerAnalystAgent = new Agent({
 
   model: defaultModel,
   tools: { getMonthlyBattingTool, getMonthlyPitchingTool, getMonthlyCatchingTool },
-  memory: new Memory(),
+  memory: sharedMemory,
 });

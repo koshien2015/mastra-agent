@@ -15,7 +15,8 @@
   "type": "module",
   "pnpm": {
     "onlyBuiltDependencies": [
-      "esbuild"
+      "esbuild",
+      "onnxruntime-node"
     ]
   },
   "engines": {
@@ -25,6 +26,7 @@
     "@mastra/core": "1.36.0",
     "@mastra/duckdb": "1.3.2",
     "@mastra/evals": "1.2.2",
+    "@mastra/fastembed": "^1.1.2",
     "@mastra/libsql": "1.11.0",
     "@mastra/loggers": "1.1.1",
     "@mastra/memory": "1.18.2",
