@@ -1,6 +1,7 @@
 
 import { Mastra } from '@mastra/core/mastra';
 import { PinoLogger } from '@mastra/loggers';
+import { LibSQLStore } from '@mastra/libsql';
 import { DuckDBStore } from "@mastra/duckdb";
 import { MastraCompositeStore } from '@mastra/core/storage';
 import { Observability, MastraStorageExporter, MastraPlatformExporter, SensitiveDataFilter } from '@mastra/observability';
@@ -13,17 +14,21 @@ import { contextExtractorAgent } from './agents/context-extractor-agent';
 import { playerAnalystAgent } from './agents/player-analyst-agent';
 import { gameSummaryAgent } from './agents/game-summary-agent';
 import { sportsNewsAgent } from './agents/sports-news-agent';
+import { secretaryAgent } from './agents/secretary-agent';
 import { toolCallAppropriatenessScorer, completenessScorer, translationScorer } from './scorers/weather-scorer';
-import { sharedMemory } from './memory';
+
+const DB_URL = process.env.MASTRA_DB_URL ?? 'file:./mastra.db';
 
 export const mastra = new Mastra({
   workflows: { weatherWorkflow, weeklyNewsWorkflow, articleRecommendWorkflow },
-  agents: { weatherAgent, articleRecommendAgent, contextExtractorAgent, playerAnalystAgent, gameSummaryAgent, sportsNewsAgent },
+  agents: { weatherAgent, articleRecommendAgent, contextExtractorAgent, playerAnalystAgent, gameSummaryAgent, sportsNewsAgent, secretaryAgent },
   scorers: { toolCallAppropriatenessScorer, completenessScorer, translationScorer },
-  memory: sharedMemory,
   storage: new MastraCompositeStore({
     id: 'composite-storage',
-    default: sharedMemory.storage,
+    default: new LibSQLStore({
+      id: 'mastra-storage',
+      url: DB_URL,
+    }),
     domains: {
       observability: await new DuckDBStore().getStore('observability'),
     }
