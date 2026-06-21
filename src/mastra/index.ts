@@ -14,17 +14,20 @@ import { contextExtractorAgent } from './agents/context-extractor-agent';
 import { playerAnalystAgent } from './agents/player-analyst-agent';
 import { gameSummaryAgent } from './agents/game-summary-agent';
 import { sportsNewsAgent } from './agents/sports-news-agent';
+import { secretaryAgent } from './agents/secretary-agent';
 import { toolCallAppropriatenessScorer, completenessScorer, translationScorer } from './scorers/weather-scorer';
+
+const DB_URL = process.env.MASTRA_DB_URL ?? 'file:./mastra.db';
 
 export const mastra = new Mastra({
   workflows: { weatherWorkflow, weeklyNewsWorkflow, articleRecommendWorkflow },
-  agents: { weatherAgent, articleRecommendAgent, contextExtractorAgent, playerAnalystAgent, gameSummaryAgent, sportsNewsAgent },
+  agents: { weatherAgent, articleRecommendAgent, contextExtractorAgent, playerAnalystAgent, gameSummaryAgent, sportsNewsAgent, secretaryAgent },
   scorers: { toolCallAppropriatenessScorer, completenessScorer, translationScorer },
   storage: new MastraCompositeStore({
     id: 'composite-storage',
     default: new LibSQLStore({
-      id: "mastra-storage",
-      url: "file:./mastra.db",
+      id: 'mastra-storage',
+      url: DB_URL,
     }),
     domains: {
       observability: await new DuckDBStore().getStore('observability'),

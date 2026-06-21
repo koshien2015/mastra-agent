@@ -1,8 +1,8 @@
 import { Agent } from '@mastra/core/agent';
-import { Memory } from '@mastra/memory';
 import { fetchHatenaArticlesTool } from '../tools/fetch-hatena-articles';
 import { saveUserContextTool, getUserContextTool } from '../tools/user-context';
 import { defaultModel } from '../models';
+import { sharedMemory } from '../memory';
 
 export const articleRecommendAgent = new Agent({
   id: 'article-recommend-agent',
@@ -51,5 +51,5 @@ export const articleRecommendAgent = new Agent({
 
   model: defaultModel,
   tools: { fetchHatenaArticlesTool, saveUserContextTool, getUserContextTool },
-  memory: new Memory(),
+  memory: sharedMemory,
 });
