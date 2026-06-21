@@ -7,10 +7,8 @@
 
 * {
   box-sizing: border-box;
-}
-
-html {
-  height: 100%;
+  margin: 0;
+  padding: 0;
 }
 
 body {
@@ -18,20 +16,8 @@ body {
   font-size: 9pt;
   line-height: 1.75;
   color: #111;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-}
-
-/* ─── 縦組みコンテンツエリア ─── */
-
-.content {
-  writing-mode: vertical-rl;
-  text-orientation: upright;
-  flex: 1;
-  overflow: hidden;
+  width: 210mm;
+  margin: 0 auto;
 }
 
 /* ─── マストヘッド（横書き固定） ─── */
@@ -39,9 +25,8 @@ body {
 .masthead {
   writing-mode: horizontal-tb;
   border-top: 3pt solid #000;
-  border-bottom: 1.5pt solid #000;
+  border-bottom: 2pt solid #000;
   padding: 3mm 0 2mm;
-  margin-bottom: 4mm;
   text-align: center;
 }
 
@@ -58,55 +43,107 @@ body {
   margin-top: 1.5mm;
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  padding: 0 2mm;
 }
 
-.paper-meta .league-tag {
-  background: #000;
-  color: #fff;
-  padding: 0.5mm 2mm;
-  font-size: 7pt;
+/* ─── 紙面グリッド（7段固定） ─── */
+/*
+   段構成:
+   Row1: [─── 大見出し（5段） ───][─ 写真（2段） ─]
+   Row2: [リード(2)][ハイライト(2)][KP(2)][注目試合(1)]
+   Row3: [────────── 総括（7段抜き） ──────────────]
+
+   グリッド自体は横書きのまま維持。
+   テキストエリアだけ縦書きを適用する。
+*/
+
+.page-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  grid-template-rows: 72mm 120mm auto;
+  grid-template-areas:
+    "headline  headline  headline  headline  headline  photo      photo"
+    "lead      lead      highlights highlights keyplay  keyplay    other"
+    "summary   summary   summary   summary    summary   summary    summary";
+  border: 1pt solid #000;
+  border-top: none;
+  background-color: #666;
+  gap: 0.4mm;
 }
 
-/* ─── トップ記事 ─── */
-
-.top-story {
-  margin-bottom: 4mm;
+/* 各エリア共通 */
+.page-grid > div {
+  background: #fff;
+  padding: 2.5mm 3mm;
+  overflow: hidden;
 }
 
-/* 大見出しは横書き（横組み見出し） */
-.headline-1 {
+/* ─── 各エリア配置 ─── */
+
+.area-headline    { grid-area: headline; }
+.area-photo       { grid-area: photo; }
+.area-lead        { grid-area: lead; }
+.area-highlights  { grid-area: highlights; }
+.area-key-players { grid-area: keyplay; }
+.area-other-news  { grid-area: other; }
+/* 総括は横書きで段組み */
+.area-summary {
+  grid-area: summary;
   writing-mode: horizontal-tb;
+  columns: 3;
+  column-gap: 5mm;
+  column-rule: 0.5pt solid #bbb;
+}
+
+/* ─── 縦書き変換: テキストエリアのみ ─── */
+
+.area-headline,
+.area-lead,
+.area-highlights,
+.area-key-players,
+.area-other-news {
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+}
+
+/* 写真エリアは横書きを維持 */
+.area-photo,
+.area-photo * {
+  writing-mode: horizontal-tb;
+}
+
+/* ─── 大見出し ─── */
+
+.headline-1 {
   font-family: "Hiragino Sans", "Noto Sans CJK JP", sans-serif;
-  font-size: 19pt;
+  font-size: 36pt;
   font-weight: 900;
   line-height: 1.2;
-  margin: 0 0 3mm;
   letter-spacing: 0.05em;
-  border-bottom: 1.5pt solid #000;
-  padding-bottom: 2mm;
 }
 
-/* 写真＋リードの横並びレイアウト */
-.top-story-body {
-  display: flex;
-  gap: 4mm;
-  align-items: flex-start;
+/* ─── セクションタイトル（論理プロパティで縦横共通） ─── */
+
+.section-title {
+  font-family: "Hiragino Sans", "Noto Sans CJK JP", sans-serif;
+  font-size: 9.5pt;
+  font-weight: 700;
+  /* inline-start = 横書きでは left、縦書きでは top */
+  border-inline-start: 3pt solid #000;
+  padding-inline-start: 2mm;
+  /* block-end = 横書きでは bottom、縦書きでは left */
+  margin-block-end: 3mm;
 }
 
-/* 写真エリア（左側・固定幅） */
-.photo-area {
-  flex-shrink: 0;
-  width: 42%;
-}
+/* ─── 写真 ─── */
 
 .photo-placeholder {
-  background: #d8d8d8;
-  height: 55mm;
+  background: #d0d0d0;
+  height: 52mm;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 10pt;
+  font-size: 9pt;
   color: #666;
   border: 0.5pt solid #aaa;
 }
@@ -114,126 +151,66 @@ body {
 .photo-caption {
   font-size: 7.5pt;
   line-height: 1.5;
-  margin: 1mm 0 0;
-  color: #333;
+  margin-top: 1mm;
+  color: #444;
 }
 
-/* リード文は縦書きで右側 */
-.lead {
-  writing-mode: vertical-rl;
-  text-orientation: upright;
-  flex: 1;
-  font-size: 10pt;
-  line-height: 1.85;
-}
+/* ─── 本文・リード ─── */
 
-.lead p {
-  margin: 0 0 2mm;
-}
-
-/* ─── 区切り ─── */
-
-.rule-thick {
-  border: none;
-  border-top: 2pt solid #000;
-  margin: 4mm 0;
-}
-
-.rule-thin {
-  border: none;
-  border-top: 0.5pt solid #aaa;
-  margin: 3mm 0;
-}
-
-/* ─── セクションタイトル ─── */
-
-.section-title {
-  font-family: "Hiragino Sans", "Noto Sans CJK JP", sans-serif;
-  font-size: 10.5pt;
-  font-weight: 700;
-  border-inline-start: 3.5pt solid #000;
-  padding-inline-start: 2.5mm;
-  margin: 0 0 2.5mm;
-  break-after: avoid;
-}
-
-/* ─── ハイライト＋キープレーヤー 2段組 ─── */
-
-.columns-2 {
-  column-count: 2;
-  column-gap: 6mm;
-  column-rule: 0.5pt solid #bbb;
-  orphans: 2;
-  widows: 2;
-}
-
-.highlights p {
+.lead p,
+.area-highlights p,
+.area-other-news p,
+.area-summary p {
   text-indent: 1em;
-  margin: 0 0 2mm;
+  margin-block-end: 2mm;
 }
 
-/* ─── キープレーヤー（グレーボックス） ─── */
-
-.key-players-box {
-  background: #f5f5f5;
-  border-left: 3pt solid #555;
-  padding: 2mm 3mm;
-  break-inside: avoid;
-}
-
-.key-players-box p {
-  margin: 0 0 1.5mm;
-}
-
-/* ─── その他の注目試合 3段組 ─── */
-
-.other-news-grid {
-  column-count: 3;
-  column-gap: 5mm;
-  column-rule: 0.5pt solid #bbb;
-}
-
-.other-news-grid ul {
-  margin: 0;
-  padding-left: 3mm;
+.area-highlights ul,
+.area-other-news ul {
+  padding-inline-start: 2mm;
   list-style-type: "▶ ";
 }
 
-.other-news-grid li {
-  margin-bottom: 1.5mm;
-  break-inside: avoid;
+.area-highlights li,
+.area-other-news li {
+  margin-block-end: 1.5mm;
 }
 
-/* ─── 縦中横（数字・スコアを横向きに） ─── */
+.area-other-news {
+  font-size: 8pt;
+}
+
+.area-other-news .section-title {
+  font-size: 8pt;
+}
+
+/* ─── キープレーヤーボックス ─── */
+
+.key-players-box {
+  background: #f4f4f4;
+  /* inline-start = 縦書きでは top（段の始まり側） */
+  border-inline-start: 3pt solid #555;
+  padding: 2mm 2.5mm;
+}
+
+.key-players-box p {
+  margin-block-end: 1.5mm;
+}
+
+/* ─── 縦中横（スコア・数字を横向きに） ─── */
 
 .tcy {
   text-combine-upright: all;
 }
 
-/* ─── 総括 ─── */
-
-.summary {
-  border-top: 0.5pt solid #000;
-  padding-top: 3mm;
-  margin-top: 3mm;
-}
-
-.summary p {
-  text-indent: 1em;
-  margin: 0 0 2mm;
-}
-
-/* ─── フッター ─── */
+/* ─── フッター（横書き固定） ─── */
 
 .newspaper-footer {
-  position: running(footer);
+  writing-mode: horizontal-tb;
   font-size: 7pt;
   color: #666;
   text-align: center;
-}
-
-@page {
-  @bottom-center {
-    content: element(footer);
-  }
+  margin-top: 3mm;
+  padding-top: 2mm;
+  border-top: 0.5pt solid #aaa;
 }
